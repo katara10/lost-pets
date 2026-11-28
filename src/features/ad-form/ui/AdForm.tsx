@@ -1,5 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { 
   TextField, 
   Button, 
@@ -13,14 +14,16 @@ import {
 } from '@mui/material';
 import { adFormSchema, type AdFormData } from '../model/schema';
 import { SPECIES_OPTIONS } from '../../../shared/config/constants';
+import type { AdFormValues } from '../../../entities/ad/types';
 
 interface AdFormProps {
   onSubmit: (data: FormData) => void;
   isSubmitting?: boolean;
+  initialData?: AdFormValues;
 }
 
-export const AdForm = ({ onSubmit, isSubmitting = false }: AdFormProps) => {
-  const { control, handleSubmit, formState: { errors } } = useForm<AdFormData>({
+export const AdForm = ({ onSubmit, isSubmitting = false, initialData }: AdFormProps) => {
+  const { control, handleSubmit, formState: { errors }, reset } = useForm<AdFormData>({
     resolver: zodResolver(adFormSchema),
     defaultValues: { 
       type: 'lost', 
@@ -33,6 +36,21 @@ export const AdForm = ({ onSubmit, isSubmitting = false }: AdFormProps) => {
       contact_name: '' 
     }
   });
+
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        type: initialData.type,
+        species: initialData.species,
+        name: initialData.name,
+        description: initialData.description,
+        location: initialData.location,
+        date: initialData.date,
+        contact_phone: initialData.contact_phone,
+        contact_name: initialData.contact_name || '',
+      });
+    }
+  }, [initialData, reset]);
 
   const handleFormSubmit = (data: AdFormData) => {
     const formData = new FormData();
@@ -180,7 +198,7 @@ export const AdForm = ({ onSubmit, isSubmitting = false }: AdFormProps) => {
         <Controller
           name="photo"
           control={control}
-          render={({ field: { onChange, value, ...field } }) => (
+          render={({ field: { onChange } }) => (
             <Button variant="outlined" component="label" color="primary">
               Прикрепить фотографию
               <input

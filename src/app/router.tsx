@@ -3,6 +3,7 @@ import { MainLayout } from './layouts/MainLayout';
 import { HomePage } from '../pages/HomePage/HomePage';
 import { AdDetailPage } from '../pages/AdDetailPage/AdDetailPage';
 import { AdFormPage } from '../pages/AdFormPage/AdFormPage';
+import { AdEditPage } from '../pages/AdEditPage/AdEditPage';
 import { PrintFlyerPage } from '../pages/PrintFlyerPage/PrintFlyerPage';
 import { ProfilePage } from '../pages/ProfilePage/ProfilePage';
 import { LoginPage } from '../pages/LoginPage/LoginPage';
@@ -17,14 +18,15 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'ads/:id', element: <AdDetailPage /> },
-      
+ 
       { 
         path: 'ads/new', 
         element: <ProtectedRoute><AdFormPage /></ProtectedRoute> 
       },
+      
       { 
         path: 'ads/:id/edit', 
-        element: <ProtectedRoute><AdFormPage /></ProtectedRoute> 
+        element: <ProtectedRoute><AdEditPage /></ProtectedRoute> 
       },
       
       { path: 'ads/:id/print', element: <PrintFlyerPage /> },

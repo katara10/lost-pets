@@ -71,7 +71,7 @@ def update_ad(
     if db_ad is None:
         raise HTTPException(status_code=404, detail="Объявление не найдено")
     return db_ad
-
+    
 @router.delete("/{ad_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_ad(
     ad_id: int, 

@@ -1,5 +1,5 @@
 import apiClient from '../../shared/api/client';
-import type { Ad } from './types';
+import type { Ad, AdFormValues } from './types';
 
 interface BackendAdResponse {
   id: number;
@@ -25,7 +25,11 @@ const mapBackendAdToFrontend = (ad: BackendAdResponse): Ad => {
     location: ad.location,
     date: ad.date.split('T')[0],
     status: ad.status,
-    photos: ad.images.map(img => img.image_url),
+    photos: ad.images.map(img => 
+        img.image_url.startsWith('http')
+        ? img.image_url
+        : `http://127.0.0.1:8000${img.image_url}`
+    ),
     contacts: {
       phone: ad.contact_phone,
       name: ad.contact_name || '',
@@ -41,5 +45,9 @@ export const adApi = {
   getById: async (id: string): Promise<Ad> => {
     const response = await apiClient.get<BackendAdResponse>(`/ads/${id}`);
     return mapBackendAdToFrontend(response.data);
-  }
+  },
+  update: async (id: string, data: Partial<AdFormValues>): Promise<Ad> => {
+    const response = await apiClient.patch<BackendAdResponse>(`/ads/${id}`, data);
+    return mapBackendAdToFrontend(response.data);
+  },
 };
