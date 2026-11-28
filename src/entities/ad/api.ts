@@ -1,0 +1,45 @@
+import apiClient from '../../shared/api/client';
+import type { Ad } from './types';
+
+interface BackendAdResponse {
+  id: number;
+  type: 'lost' | 'found';
+  species: string;
+  name: string;
+  description: string | null;
+  location: string;
+  date: string;
+  status: 'active' | 'found' | 'closed';
+  contact_phone: string;
+  contact_name: string | null;
+  images: { id: number; image_url: string }[];
+}
+
+const mapBackendAdToFrontend = (ad: BackendAdResponse): Ad => {
+  return {
+    id: ad.id.toString(),
+    type: ad.type,
+    species: ad.species,
+    name: ad.name,
+    description: ad.description || '',
+    location: ad.location,
+    date: ad.date.split('T')[0],
+    status: ad.status,
+    photos: ad.images.map(img => img.image_url),
+    contacts: {
+      phone: ad.contact_phone,
+      name: ad.contact_name || '',
+    },
+  };
+};
+
+export const adApi = {
+  getAll: async (): Promise<Ad[]> => {
+    const response = await apiClient.get<BackendAdResponse[]>('/ads/');
+    return response.data.map(mapBackendAdToFrontend);
+  },
+  getById: async (id: string): Promise<Ad> => {
+    const response = await apiClient.get<BackendAdResponse>(`/ads/${id}`);
+    return mapBackendAdToFrontend(response.data);
+  }
+};
