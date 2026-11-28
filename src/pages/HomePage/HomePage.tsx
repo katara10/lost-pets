@@ -3,50 +3,14 @@ import { Typography } from '@mui/material';
 import { AdList } from '../../entities/ad/AdList';
 import { Loader } from '../../shared/ui/Loader/Loader';
 import { EmptyState } from '../../shared/ui/EmptyState/EmptyState';
+import { ErrorState } from '../../shared/ui/ErrorState/ErrorState';
 import { AdFilters } from '../../features/ad-filters/AdFilters';
+import { adApi } from '../../entities/ad/api';
 import type { Ad, AdFilters as AdFiltersType } from '../../entities/ad/types';
-
-const localMockAds: Ad[] = [
-  {
-    id: '1',
-    type: 'lost',
-    species: 'Кошка',
-    name: 'Мурка',
-    description: 'Пушистая, серая, зеленые глаза. Очень ласковая, но пугливая.',
-    location: 'Москва, район Хамовники',
-    date: '2026-10-01',
-    status: 'active',
-    photos: ['/cat.jpg'],
-    contacts: { phone: '+7 (999) 123-45-67', name: 'Анна' },
-  },
-  {
-    id: '2',
-    type: 'found',
-    species: 'Собака',
-    name: 'Неизвестный пёс',
-    description: 'Найден рыжий спаниель возле метро. Ухоженный, знает команду "сидеть".',
-    location: 'Санкт-Петербург, ст. м. Площадь Восстания',
-    date: '2026-10-03',
-    status: 'active',
-    photos: ['/dog.jpg'],
-    contacts: { phone: '+7 (911) 222-33-44', name: 'Игорь' },
-  },
-  {
-    id: '3',
-    type: 'lost',
-    species: 'Попугай',
-    name: 'Кеша',
-    description: 'Зеленый волнистый попугай. Умеет говорить "Кеша хороший".',
-    location: 'Екатеринбург, Академический район',
-    date: '2026-10-05',
-    status: 'found',
-    photos: ['/parrot.jpg'],
-    contacts: { phone: '+7 (900) 555-66-77', name: 'Елена' },
-  },
-];
 
 export const HomePage = () => {
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [ads, setAds] = useState<Ad[]>([]);
 
   const [filters, setFilters] = useState<AdFiltersType>({ 
@@ -55,11 +19,21 @@ export const HomePage = () => {
   });
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setAds(localMockAds);
-      setIsLoading(false);
-    }, 1000);
-    return () => clearTimeout(timer);
+    const fetchAds = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const data = await adApi.getAll();
+        setAds(data);
+      } catch (err) {
+        console.error('Failed to fetch ads:', err);
+        setError('Не удалось загрузить объявления. Проверьте, запущен ли сервер.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchAds();
   }, []);
 
   const filteredAds = useMemo(() => {
@@ -71,6 +45,7 @@ export const HomePage = () => {
   }, [ads, filters]);
 
   if (isLoading) return <Loader />;
+  if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
 
   return (
     <div>
@@ -81,7 +56,7 @@ export const HomePage = () => {
       <AdFilters filters={filters} onChange={setFilters} />
 
       {filteredAds.length === 0 ? (
-        <EmptyState message="По вашему запросу ничего не найдено. Попробуйте изменить фильтры." />
+        <EmptyState message="По вашему запросу ничего не найдено. Попробуйте изменить фильтры или добавьте первое объявление." />
       ) : (
         <AdList ads={filteredAds} />
       )}
