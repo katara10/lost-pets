@@ -32,3 +32,8 @@ typing-inspection==0.4.4
 typing_extensions==4.16.0
 tzdata==2026.6
 uvicorn==0.54.0
+sentence-transformers>=3.0.0
+torch>=2.0.0
+pgvector>=0.2.5
+Pillow>=10.0.0
+numpy>=1.26.0
