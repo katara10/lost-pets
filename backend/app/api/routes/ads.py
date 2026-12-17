@@ -44,17 +44,27 @@ async def create_ad(
     )
     db_ad = crud_ad.create_ad(db, ad_data)
 
-    if photo:
-        if photo.content_type in ["image/jpeg", "image/png", "image/webp"]:
-            file_extension = photo.filename.split(".")[-1]
-            unique_filename = f"{uuid.uuid4()}.{file_extension}"
-            file_path = f"static/images/{unique_filename}"
-            
-            with open(file_path, "wb") as buffer:
-                shutil.copyfileobj(photo.file, buffer)
-                
-            db_image = AdImage(ad_id=db_ad.id, image_url=f"/static/images/{unique_filename}")
-            db.add(db_image)
+        if photo:
+            if photo.content_type in ["image/jpeg", "image/png", "image/webp"]:
+                file_extension = photo.filename.split(".")[-1]
+                unique_filename = f"{uuid.uuid4()}.{file_extension}"
+                file_path = f"static/images/{unique_filename}"
+
+                photo_bytes = photo.file.read()
+                with open(file_path, "wb") as buffer:
+                    buffer.write(photo_bytes)
+
+                db_image = AdImage(ad_id=db_ad.id, image_url=f"/static/images/{unique_filename}")
+                db.add(db_image)
+
+                try:
+                    from app.services.matcher import embed_image_bytes
+                    from app.models.embedding import AdEmbedding
+                    vec = embed_image_bytes(photo_bytes)
+                    if vec is not None:
+                        db.add(AdEmbedding(ad_id=db_ad.id, embedding=vec.tolist()))
+                except Exception as exc:
+                    print(f"[match] embedding failed for ad {db_ad.id}: {exc}")
     
     db.commit()
     db.refresh(db_ad)
