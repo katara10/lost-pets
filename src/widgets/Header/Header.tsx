@@ -32,6 +32,8 @@ export const Header = () => {
           )}
         </div>
 
+        <Link to="/find-similar">Найти похожее</Link>
+
         <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
           {isAuth ? (
             <>

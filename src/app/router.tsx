@@ -9,7 +9,8 @@ import { ProfilePage } from '../pages/ProfilePage/ProfilePage';
 import { LoginPage } from '../pages/LoginPage/LoginPage';
 import { RegisterPage } from '../pages/RegisterPage/RegisterPage';
 import { NotFoundPage } from '../pages/NotFoundPage/NotFoundPage';
-import { ProtectedRoute } from './router/ProtectedRoute'; 
+import { ProtectedRoute } from './router/ProtectedRoute';
+import { PhotoSearchPage } from '../pages/PhotoSearchPage/PhotoSearchPage'; 
 
 export const router = createBrowserRouter([
   {
@@ -35,6 +36,8 @@ export const router = createBrowserRouter([
         path: 'profile', 
         element: <ProtectedRoute><ProfilePage /></ProtectedRoute> 
       },
+
+      { path: 'find-similar', element: <PhotoSearchPage /> },
     ],
   },
   { path: '/login', element: <LoginPage /> },
