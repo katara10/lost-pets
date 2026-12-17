@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional, Union
 import uuid
@@ -10,8 +10,48 @@ from app.schemas import ad as schemas
 from app.models.ad import AdImage
 from app.models.user import User
 from app.api.deps import get_current_user
+from sqlalchemy import select
+from app.models.embedding import AdEmbedding
+from app.services.matcher import embed_image_bytes
 
 router = APIRouter(prefix="/ads", tags=["ads"])
+
+class MatchResult(BaseModel):
+    ad: schemas.AdResponse
+    score: float
+
+@router.post("/match", response_model=List[MatchResult])
+async def match_ads_by_photo(
+    photo: UploadFile = File(...),
+    limit: int = Query(5, ge=1, le=20),
+    min_score: float = Query(0.30, ge=0.0, le=1.0),
+    db: Session = Depends(get_db),
+):
+    if photo.content_type not in ["image/jpeg", "image/png", "image/webp"]:
+        raise HTTPException(status_code=400, detail="Поддерживаются только jpg/png/webp")
+
+    content = await photo.read()
+    vec = embed_image_bytes(content)
+    if vec is None:
+        raise HTTPException(status_code=400, detail="Не удалось обработать изображение")
+
+    distance = AdEmbedding.embedding.cosine_distance(vec)
+    similarity = 1.0 - distance
+
+    stmt = (
+        select(Ad, similarity.label("score"))
+        .join(AdEmbedding, AdEmbedding.ad_id == Ad.id)
+        .order_by(distance)
+        .limit(limit)
+    )
+    rows = db.execute(stmt).all()
+
+    results = []
+    for ad_obj, score in rows:
+        if float(score) < min_score:
+            continue
+        results.append(MatchResult(ad=ad_obj, score=round(float(score), 4)))
+    return results
 
 @router.get("/", response_model=List[schemas.AdResponse])
 def read_ads(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
