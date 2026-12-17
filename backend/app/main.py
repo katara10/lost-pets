@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
 from app.database import engine, Base
-from app.models import ad, user, token
+from app.models import ad, user, token, embedding
 from app.api.api import api_router
 
 Base.metadata.create_all(bind=engine)
