@@ -15,6 +15,11 @@ interface BackendAdResponse {
   images: { id: number; image_url: string }[];
 }
 
+interface MatchResult {
+  ad: BackendAdResponse;
+  score: number;
+}
+
 const mapBackendAdToFrontend = (ad: BackendAdResponse): Ad => {
   return {
     id: ad.id.toString(),
@@ -49,5 +54,17 @@ export const adApi = {
   update: async (id: string, data: Partial<AdFormValues>): Promise<Ad> => {
     const response = await apiClient.patch<BackendAdResponse>(`/ads/${id}`, data);
     return mapBackendAdToFrontend(response.data);
+  },
+
+    matchByPhoto: async (file: File): Promise<Array<{ ad: Ad; score: number }>> => {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const response = await apiClient.post<MatchResult[]>('/ads/match', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data.map((item) => ({
+      ad: mapBackendAdToFrontend(item.ad),
+      score: item.score,
+    }));
   },
 };
