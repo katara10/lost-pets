@@ -9,8 +9,5 @@ export const adFormSchema = z.object({
   date: z.string().min(1, 'Укажите дату'),
   contact_phone: z.string().regex(/^\+?[0-9\s\-\(\)]{10,20}$/, 'Неверный формат телефона'),
   contact_name: z.string().optional(),
+  photo: z.instanceof(File).optional().or(z.literal(null)),
 });
-
-export type AdFormData = z.infer<typeof adFormSchema> & {
-  photo?: File | null;
-};
